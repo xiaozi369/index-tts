@@ -30,6 +30,30 @@ from torch.nn import BCEWithLogitsLoss, CrossEntropyLoss, MSELoss
 from transformers.activations import ACT2FN
 import transformers
 
+# HACK: ROCm Windows builds of PyTorch lack distributed C++ extensions
+# (torch._C._distributed_c10d). transformers.modeling_utils triggers the
+# full import chain which crashes. Pre-populate sys.modules with stubs
+# so Python never executes the real .py files in the chain.
+import sys as _sys
+import types as _types
+_HAS_DIST = hasattr(torch._C, '_distributed_c10d')
+if not _HAS_DIST:
+    _DIST_STUBS = [
+        'torch.distributed.tensor',
+        'torch.distributed.tensor._ops',
+        'torch.distributed.tensor._dtensor_spec',
+        'torch.distributed.tensor.placement_types',
+        'torch.distributed._functional_collectives',
+        'torch.distributed.distributed_c10d',
+    ]
+    for _name in _DIST_STUBS:
+        if _name not in _sys.modules:
+            _m = _types.ModuleType(_name)
+            _m.__path__ = []
+            _pkg = _name.rsplit('.', 1)[0] if '.' in _name else ''
+            _m.__package__ = _pkg
+            _sys.modules[_name] = _m
+
 from indextts.gpt.transformers_generation_utils import GenerationMixin
 from indextts.gpt.transformers_modeling_utils import PreTrainedModel
 from transformers.modeling_utils import SequenceSummary
