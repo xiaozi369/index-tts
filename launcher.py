@@ -7,6 +7,31 @@ import sys
 import subprocess
 import msvcrt
 
+
+def git_pull():
+    """尝试 git pull 拉取仓库最新代码"""
+    try:
+        print("正在拉取仓库最新代码...")
+        result = subprocess.run(
+            ["git", "pull", "--rebase"],
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        if result.returncode == 0:
+            output = result.stdout.strip()
+            if output:
+                print(output)
+            print("仓库已更新至最新版本。\n")
+        else:
+            print(f"git pull 跳过（原因: {result.stderr.strip()}）\n")
+    except FileNotFoundError:
+        print("git 未安装，跳过自动更新。\n")
+    except subprocess.TimeoutExpired:
+        print("git pull 超时，跳过。\n")
+    except Exception as e:
+        print(f"git pull 失败: {e}，跳过。\n")
+
 # ANSI 颜色
 RESET = "\033[0m"
 HIGHLIGHT = "\033[1;36m"
@@ -75,6 +100,8 @@ def select_option():
 
 
 def main():
+    git_pull()
+
     try:
         selected_index = select_option()
         option = OPTIONS[selected_index]
