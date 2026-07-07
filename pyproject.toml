@@ -22,7 +22,7 @@ classifiers = [
 
   "Operating System :: OS Independent",
 ]
-requires-python = ">=3.10,<3.12"
+requires-python = ">=3.10,<3.13"
 dependencies = [
   # IMPORTANT: Always run `uv lock` or `uv lock --upgrade` to resolve dependencies
   # and update the lockfile after editing anything below.
@@ -31,7 +31,7 @@ dependencies = [
   "accelerate==1.8.1",
   "cn2an==0.5.22",
   "cython==3.0.7",
-  "descript-audiotools==0.7.2",
+  "descript-audiotools @ git+https://gitcode.com/xiaoziya/audiotools.git",
   "einops>=0.8.1",
   "ffmpeg-python==0.2.0",
   "g2p-en==2.1.0",
@@ -42,7 +42,7 @@ dependencies = [
   "matplotlib==3.8.2",
   "modelscope==1.27.0",
   "munch==4.0.0",
-  "numba==0.58.1",
+  "numba>=0.59.0,<0.61",
   "numpy==1.26.2",
   "omegaconf>=2.3.0",
   "opencv-python==4.9.0.80",
@@ -52,8 +52,9 @@ dependencies = [
   "tensorboard==2.9.1",
   "textstat>=0.7.10",
   "tokenizers==0.21.0",
-  "torch==2.8.*",
-  "torchaudio==2.8.*",
+  # torch 和 torchaudio 由用户手动安装 ROCm 版
+  # "torch==2.8.*",
+  # "torchaudio==2.8.*",
   "requests>=2.28",
   "tqdm>=4.67.1",
   "transformers==4.52.1",
@@ -96,6 +97,9 @@ indextts2 = "indextts.cli_v2:main"
 requires = ["hatchling >= 1.27.0"]
 build-backend = "hatchling.build"
 
+[tool.hatch.metadata]
+allow-direct-references = true
+
 [tool.uv]
 # Disable build isolation when building DeepSpeed from source.
 # NOTE: This is *necessary* so that DeepSpeed builds directly within our `.venv`,
@@ -104,24 +108,24 @@ build-backend = "hatchling.build"
 # saves time, since it won't waste time downloading a generic PyTorch version.
 no-build-isolation-package = ["deepspeed"]
 
-[tool.uv.sources]
-# Install PyTorch with CUDA support on Linux/Windows (CUDA doesn't exist for Mac).
-# NOTE: We must explicitly request them as `dependencies` above. These improved
-# versions will not be selected if they're only third-party dependencies.
-torch = [
-  { index = "pytorch-cuda", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
-]
-torchaudio = [
-  { index = "pytorch-cuda", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
-]
-torchvision = [
-  { index = "pytorch-cuda", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
-]
+# [tool.uv.sources]
+# # Install PyTorch with CUDA support on Linux/Windows (CUDA doesn't exist for Mac).
+# # NOTE: We must explicitly request them as `dependencies` above. These improved
+# # versions will not be selected if they're only third-party dependencies.
+# torch = [
+#   { index = "pytorch-cuda", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
+# ]
+# torchaudio = [
+#   { index = "pytorch-cuda", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
+# ]
+# torchvision = [
+#   { index = "pytorch-cuda", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
+# ]
 
-[[tool.uv.index]]
-name = "pytorch-cuda"
-# Use PyTorch built for NVIDIA Toolkit version 12.8.
-# Available versions: https://pytorch.org/get-started/locally/
-url = "https://download.pytorch.org/whl/cu128"
-# Only use this index when explicitly requested by `tool.uv.sources`.
-explicit = true
+# [[tool.uv.index]]
+# name = "pytorch-cuda"
+# # Use PyTorch built for NVIDIA Toolkit version 12.8.
+# # Available versions: https://pytorch.org/get-started/locally/
+# url = "https://download.pytorch.org/whl/cu128"
+# # Only use this index when explicitly requested by `tool.uv.sources`.
+# explicit = true
