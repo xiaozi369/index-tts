@@ -1,0 +1,97 @@
+"""
+IndexTTS 启动菜单 — 支持方向键选择
+"""
+
+import os
+import sys
+import subprocess
+import msvcrt
+
+# ANSI 颜色
+RESET = "\033[0m"
+HIGHLIGHT = "\033[1;36m"
+
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+PYTHON_EXECUTABLE = sys.executable
+
+OPTIONS = [
+    {
+        "name": "启动 Web 界面",
+        "file": "go-webui.py",
+        "description": "启动 Gradio WebUI，可视化交互式语音合成",
+    },
+]
+
+
+def clear_screen():
+    os.system("cls" if os.name == "nt" else "clear")
+
+
+def show_menu(selected_index):
+    clear_screen()
+    print("=" * 50)
+    print(f"   IndexTTS 启动选项 | {HIGHLIGHT}B站晓子ya{RESET}")
+    print("=" * 50)
+    print()
+
+    for i, option in enumerate(OPTIONS):
+        if i == selected_index:
+            print(f"  → [{i+1}] {HIGHLIGHT}{option['name']}{RESET}")
+        else:
+            print(f"    [{i+1}] {option['name']}")
+        if "description" in option:
+            print(f"       {option['description']}")
+        if i < len(OPTIONS) - 1:
+            print()
+
+    print()
+    print("使用 ↑ ↓ 键选择，Enter 键确认")
+    print("=" * 50)
+
+
+def select_option():
+    selected_index = 0
+    show_menu(selected_index)
+
+    while True:
+        key = msvcrt.getch()
+
+        if key == b"\xe0" or key == b"\x00":
+            key = msvcrt.getch()
+            if key == b"H":
+                selected_index = (selected_index - 1) % len(OPTIONS)
+                show_menu(selected_index)
+            elif key == b"P":
+                selected_index = (selected_index + 1) % len(OPTIONS)
+                show_menu(selected_index)
+        elif key == b"\r":
+            return selected_index
+        elif key in [b"1", b"2"]:
+            selected_index = int(key.decode()) - 1
+            return selected_index
+        elif key == b"\x1b":
+            print("\n已取消启动")
+            sys.exit(0)
+
+
+def main():
+    try:
+        selected_index = select_option()
+        option = OPTIONS[selected_index]
+
+        print(f"\n您选择了：{option['name']}")
+        target = os.path.join(SCRIPT_DIR, option["file"])
+
+        subprocess.run([PYTHON_EXECUTABLE, "-s", target], cwd=SCRIPT_DIR)
+
+    except KeyboardInterrupt:
+        print("\n\n程序已中断")
+    except Exception as e:
+        print(f"\n发生错误: {e}")
+    finally:
+        input("\n按任意键退出...")
+        sys.exit(0)
+
+
+if __name__ == "__main__":
+    main()
