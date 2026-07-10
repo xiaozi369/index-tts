@@ -9,9 +9,9 @@ import msvcrt
 
 
 def git_pull():
-    """尝试 git pull 拉取仓库最新代码"""
+    """尝试 git pull 拉取仓库最新代码，结果存入 UPDATE_MSG"""
+    global UPDATE_MSG
     try:
-        print("正在拉取仓库最新代码...")
         result = subprocess.run(
             ["git", "pull", "--rebase"],
             capture_output=True,
@@ -21,20 +21,23 @@ def git_pull():
         if result.returncode == 0:
             output = result.stdout.strip()
             if output:
-                print(output)
-            print("仓库已更新至最新版本。\n")
+                UPDATE_MSG = output
+            else:
+                UPDATE_MSG = "✓ 已是最新版本，无需更新"
         else:
-            print(f"git pull 跳过（原因: {result.stderr.strip()}）\n")
+            UPDATE_MSG = f"⚠ {result.stderr.strip()}"
     except FileNotFoundError:
-        print("git 未安装，跳过自动更新。\n")
+        UPDATE_MSG = "⚠ git 未安装，跳过自动更新"
     except subprocess.TimeoutExpired:
-        print("git pull 超时，跳过。\n")
+        UPDATE_MSG = "⚠ git pull 超时，跳过"
     except Exception as e:
-        print(f"git pull 失败: {e}，跳过。\n")
+        UPDATE_MSG = f"⚠ git pull 失败: {e}"
 
 # ANSI 颜色
 RESET = "\033[0m"
 HIGHLIGHT = "\033[1;36m"
+
+UPDATE_MSG = ""
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 PYTHON_EXECUTABLE = sys.executable
@@ -57,7 +60,9 @@ def show_menu(selected_index):
     print("=" * 50)
     print(f"   IndexTTS 启动选项 | {HIGHLIGHT}B站晓子ya{RESET}")
     print("=" * 50)
-    print()
+    if UPDATE_MSG:
+        print(f"  {UPDATE_MSG}")
+        print()
 
     for i, option in enumerate(OPTIONS):
         if i == selected_index:

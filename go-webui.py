@@ -8,6 +8,7 @@ import subprocess
 
 os.environ.setdefault("HF_ENDPOINT", "https://hf-mirror.com")
 os.environ.setdefault("MIOPEN_LOG_LEVEL", "3")
+os.environ["MIOPEN_FIND_MODE"] = "2"
 
 python = sys.executable
 base_dir = os.path.dirname(os.path.abspath(__file__))
