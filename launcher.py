@@ -6,6 +6,7 @@ import os
 import sys
 import subprocess
 import msvcrt
+import webbrowser
 
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -53,6 +54,11 @@ OPTIONS = [
         "name": "启动 Web 界面",
         "file": "go-webui.py",
         "description": "启动 Gradio WebUI，可视化交互式语音合成",
+    },
+    {
+        "name": "下载模型",
+        "url": "https://pan.quark.cn/s/bfddc4317841",
+        "description": "前往网盘下载模型文件",
     },
 ]
 
@@ -102,7 +108,7 @@ def select_option():
                 show_menu(selected_index)
         elif key == b"\r":
             return selected_index
-        elif key in [b"1", b"2"]:
+        elif key in [str(i).encode() for i in range(1, len(OPTIONS) + 1)]:
             selected_index = int(key.decode()) - 1
             return selected_index
         elif key == b"\x1b":
@@ -118,9 +124,13 @@ def main():
         option = OPTIONS[selected_index]
 
         print(f"\n您选择了：{option['name']}")
-        target = os.path.join(SCRIPT_DIR, option["file"])
 
-        subprocess.run([PYTHON_EXECUTABLE, "-s", target], cwd=SCRIPT_DIR)
+        if "url" in option:
+            print(f"正在打开链接：{option['url']}")
+            webbrowser.open(option["url"])
+        else:
+            target = os.path.join(SCRIPT_DIR, option["file"])
+            subprocess.run([PYTHON_EXECUTABLE, "-s", target], cwd=SCRIPT_DIR)
 
     except KeyboardInterrupt:
         print("\n\n程序已中断")
