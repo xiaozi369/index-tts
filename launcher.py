@@ -8,15 +8,22 @@ import subprocess
 import msvcrt
 
 
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+GIT_EXECUTABLE = os.path.normpath(
+    os.path.join(SCRIPT_DIR, "..", "..", ".xiaoziya", "PortableGit", "bin", "git.exe")
+)
+
+
 def git_pull():
     """尝试 git pull 拉取仓库最新代码，结果存入 UPDATE_MSG"""
     global UPDATE_MSG
     try:
         result = subprocess.run(
-            ["git", "pull", "--rebase"],
+            [GIT_EXECUTABLE, "pull", "--rebase"],
             capture_output=True,
             text=True,
             timeout=30,
+            cwd=SCRIPT_DIR,
         )
         if result.returncode == 0:
             output = result.stdout.strip()
@@ -39,7 +46,6 @@ HIGHLIGHT = "\033[1;36m"
 
 UPDATE_MSG = ""
 
-SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 PYTHON_EXECUTABLE = sys.executable
 
 OPTIONS = [
