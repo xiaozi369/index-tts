@@ -120,17 +120,21 @@ def main():
     git_pull()
 
     try:
-        selected_index = select_option()
-        option = OPTIONS[selected_index]
+        while True:
+            selected_index = select_option()
+            option = OPTIONS[selected_index]
 
-        print(f"\n您选择了：{option['name']}")
+            print(f"\n您选择了：{option['name']}")
 
-        if "url" in option:
-            print(f"正在打开链接：{option['url']}")
-            webbrowser.open(option["url"])
-        else:
-            target = os.path.join(SCRIPT_DIR, option["file"])
-            subprocess.run([PYTHON_EXECUTABLE, "-s", target], cwd=SCRIPT_DIR)
+            if "url" in option:
+                print(f"正在打开链接：{option['url']}")
+                webbrowser.open(option["url"])
+                print()
+                continue  # 返回菜单
+            else:
+                target = os.path.join(SCRIPT_DIR, option["file"])
+                subprocess.run([PYTHON_EXECUTABLE, "-s", target], cwd=SCRIPT_DIR)
+                break  # 启动服务后退出
 
     except KeyboardInterrupt:
         print("\n\n程序已中断")
