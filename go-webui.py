@@ -10,6 +10,31 @@ os.environ.setdefault("HF_ENDPOINT", "https://hf-mirror.com")
 os.environ.setdefault("MIOPEN_LOG_LEVEL", "3")
 os.environ["MIOPEN_FIND_MODE"] = "2"
 
+# === ROCm 初始化 ===
+print("\033[1;32m[INFO]\033[0m 正在初始化 rocm-sdk...")
+
+rocm_sdk = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    "venv", "Scripts", "rocm-sdk.exe",
+)
+init_result = subprocess.run(
+    [rocm_sdk, "init"],
+    capture_output=True,
+    shell=True,
+)
+if init_result.returncode != 0:
+    print("\033[1;33m[WARN]\033[0m rocm-sdk 初始化失败，ROCm 可能未正确设置。")
+
+result = subprocess.run(
+    [rocm_sdk, "path", "--root"],
+    capture_output=True, text=True,
+    shell=True,
+)
+hip_path = result.stdout.strip()
+if hip_path:
+    os.environ["HIP_PATH"] = hip_path
+    os.environ["ROCM_PATH"] = hip_path
+
 python = sys.executable
 base_dir = os.path.dirname(os.path.abspath(__file__))
 
