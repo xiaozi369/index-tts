@@ -460,7 +460,17 @@ class IndexTTS2:
                                                      dither=0,
                                                      sample_frequency=16000)
             feat = feat - feat.mean(dim=0, keepdim=True)  # feat2另外一个滤波器能量组特征[922, 80]
-            style = self.campplus_model(feat.unsqueeze(0))  # 参考音频的全局style2[1,192]
+            # AMD MIOpen BatchNorm 编译错误时回退 CPU
+            if getattr(self, '_campplus_on_cpu', False):
+                style = self.campplus_model(feat.unsqueeze(0).cpu())
+            else:
+                try:
+                    style = self.campplus_model(feat.unsqueeze(0))
+                except RuntimeError:
+                    print(">> 当前 AMD 显卡不兼容 MIOpen BatchNorm，campplus_model 切换到 CPU 运行")
+                    self.campplus_model = self.campplus_model.cpu()
+                    self._campplus_on_cpu = True
+                    style = self.campplus_model(feat.unsqueeze(0).cpu())
 
             prompt_condition = self.s2mel.models['length_regulator'](S_ref,
                                                                      ylens=ref_target_lengths,
