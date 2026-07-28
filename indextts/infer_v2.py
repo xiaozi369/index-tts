@@ -471,6 +471,7 @@ class IndexTTS2:
                     self.campplus_model = self.campplus_model.cpu()
                     self._campplus_on_cpu = True
                     style = self.campplus_model(feat.unsqueeze(0).cpu())
+            style = style.to(self.device)
 
             prompt_condition = self.s2mel.models['length_regulator'](S_ref,
                                                                      ylens=ref_target_lengths,
