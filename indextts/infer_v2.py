@@ -467,7 +467,7 @@ class IndexTTS2:
                 try:
                     style = self.campplus_model(feat.unsqueeze(0))
                 except RuntimeError:
-                    print(">> 当前 AMD 显卡不兼容 MIOpen BatchNorm，campplus_model 切换到 CPU 运行")
+                    print(">> FALLBACK: MIOpen BatchNorm unsupported — campplus_model relocated to CPU")
                     self.campplus_model = self.campplus_model.cpu()
                     self._campplus_on_cpu = True
                     style = self.campplus_model(feat.unsqueeze(0).cpu())
