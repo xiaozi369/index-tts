@@ -8,6 +8,7 @@ import time
 import librosa
 import torch
 import torchaudio
+import soundfile
 from torch.nn.utils.rnn import pad_sequence
 
 import warnings
@@ -219,6 +220,7 @@ class IndexTTS2:
         campplus_model.load_state_dict(torch.load(campplus_ckpt_path, map_location="cpu"))
         self.campplus_model = campplus_model.to(self.device)
         self.campplus_model.eval()
+        self._campplus_on_cpu = False
         print(">> campplus_model weights restored from:", campplus_ckpt_path)
 
         bigvgan_dir = os.path.join(self.model_dir, "hf_cache", "bigvgan")
@@ -539,7 +541,7 @@ class IndexTTS2:
                         os.remove(output_path)
                     if os.path.dirname(output_path) != "":
                         os.makedirs(os.path.dirname(output_path), exist_ok=True)
-                    torchaudio.save(output_path, wav, sampling_rate)
+                    soundfile.write(output_path, wav.cpu().type(torch.int16).numpy().T, sampling_rate)
                     print(">> wav file saved to:", output_path)
                     return output_path
                 else:
@@ -646,7 +648,18 @@ class IndexTTS2:
                                                     dither=0,
                                                     sample_frequency=16000)
             feat = feat - feat.mean(dim=0, keepdim=True)  # feat2另外一个滤波器能量组特征[922, 80]
-            style = self.campplus_model(feat.unsqueeze(0))  # 参考音频的全局style2[1,192]
+            # AMD MIOpen BatchNorm 编译错误时回退 CPU
+            if getattr(self, '_campplus_on_cpu', False):
+                style = self.campplus_model(feat.unsqueeze(0).cpu())
+            else:
+                try:
+                    style = self.campplus_model(feat.unsqueeze(0))
+                except RuntimeError:
+                    print(">> FALLBACK: MIOpen BatchNorm unsupported — campplus_model relocated to CPU")
+                    self.campplus_model = self.campplus_model.cpu()
+                    self._campplus_on_cpu = True
+                    style = self.campplus_model(feat.unsqueeze(0).cpu())
+            style = style.to(self.device)
 
             prompt_condition = self.s2mel.models['length_regulator'](
                 # S_ref,
@@ -908,7 +921,7 @@ class IndexTTS2:
             if os.path.dirname(output_path) != "":
                 os.makedirs(os.path.dirname(output_path), exist_ok=True)
 
-            torchaudio.save(output_path, wav.type(torch.int16), sampling_rate)
+            soundfile.write(output_path, wav.cpu().type(torch.int16).numpy().T, sampling_rate)
             print(">> wav file saved to:", output_path)
             if stream_return:
                 return None
