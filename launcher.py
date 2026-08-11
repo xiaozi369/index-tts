@@ -14,6 +14,12 @@ GIT_EXECUTABLE = os.path.normpath(
     os.path.join(SCRIPT_DIR, "..", "..", ".xiaoziya", "PortableGit", "bin", "git.exe")
 )
 
+FFMPEG_BIN_DIR = os.path.normpath(
+    os.path.join(SCRIPT_DIR, "..", "..", ".xiaoziya", "ffmpeg", "bin")
+)
+if os.path.isdir(FFMPEG_BIN_DIR):
+    os.environ["PATH"] = FFMPEG_BIN_DIR + os.pathsep + os.environ.get("PATH", "")
+
 
 def git_pull():
     """尝试 git pull 拉取仓库最新代码，结果存入 UPDATE_MSG"""
