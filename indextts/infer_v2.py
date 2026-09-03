@@ -82,6 +82,18 @@ class IndexTTS2:
             self.use_cuda_kernel = False
             print(">> Be patient, it may take a while to run in CPU mode.")
 
+        # RDNA4 (gfx1200/gfx1201): flash / memory-efficient SDPA backends crash with
+        # hipErrorInvalidValue; disable them only on this arch. Detection uses gcnArchName
+        # starting with "gfx12" to cover all RDNA4 GPUs (e.g. RX 9070 / 9070 XT / 9060).
+        if getattr(torch.version, "hip", None) and torch.cuda.is_available():
+            try:
+                if torch.cuda.get_device_properties(torch.cuda.current_device()).gcnArchName.startswith("gfx12"):
+                    torch.backends.cuda.enable_flash_sdp(False)
+                    torch.backends.cuda.enable_mem_efficient_sdp(False)
+                    print(">> RDNA4 detected, disabled flash / memory-efficient SDPA backends")
+            except Exception:
+                pass
+
         self.cfg = OmegaConf.load(cfg_path)
         self.model_dir = model_dir
         self.dtype = torch.float16 if self.use_fp16 else None
