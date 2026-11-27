@@ -27,7 +27,7 @@ Japanese Kana), and faster inference than IndexTTS-2.
 
 | Model | Demos | Paper | ModelScope | HuggingFace |
 | :--- | :---: | :---: | :---: | :---: |
-| **IndexTTS-2.5** | [![Demo](https://img.shields.io/badge/Demo-Page-orange?logo=github)](https://index-tts.github.io/index-tts2-5.github.io/) | [![Paper](https://img.shields.io/badge/Paper-arXiv-red?logo=arxiv)](https://arxiv.org/abs/2601.03888) | [![ModelScope](https://img.shields.io/badge/ModelScope-Model-purple?logo=modelscope)](https://modelscope.cn/models/IndexTeam/IndexTTS-2.5) | [![HuggingFace](https://img.shields.io/badge/HuggingFace-Model-blue?logo=huggingface)](https://huggingface.co/IndexTeam/IndexTTS-2.5) |
+| **IndexTTS-2.5** | [![Demo](https://img.shields.io/badge/Demo-Page-orange?logo=github)](https://index-tts.github.io/index-tts2-5.github.io/) [![Studio](https://img.shields.io/badge/Studio-ModelScope-purple?logo=modelscope)](https://modelscope.cn/studios/IndexTeam/IndexTTS-2.5) [![Space](https://img.shields.io/badge/Space-HuggingFace-blue?logo=huggingface)](https://huggingface.co/spaces/IndexTeam/IndexTTS-2.5-Demo) | [![Paper](https://img.shields.io/badge/Paper-arXiv-red?logo=arxiv)](https://arxiv.org/abs/2601.03888) | [![ModelScope](https://img.shields.io/badge/ModelScope-Model-purple?logo=modelscope)](https://modelscope.cn/models/IndexTeam/IndexTTS-2.5) | [![HuggingFace](https://img.shields.io/badge/HuggingFace-Model-blue?logo=huggingface)](https://huggingface.co/IndexTeam/IndexTTS-2.5) |
 | **IndexTTS-2** | [![Demo](https://img.shields.io/badge/Demo-Page-orange?logo=github)](https://index-tts.github.io/index-tts2.github.io/) | [![Paper](https://img.shields.io/badge/Paper-arXiv-red?logo=arxiv)](https://arxiv.org/abs/2506.21619) | [![ModelScope](https://img.shields.io/badge/ModelScope-Model-purple?logo=modelscope)](https://modelscope.cn/models/IndexTeam/IndexTTS-2) | [![HuggingFace](https://img.shields.io/badge/HuggingFace-Model-blue?logo=huggingface)](https://huggingface.co/IndexTeam/IndexTTS-2) |
 | **IndexTTS-1.5** | [![Demo](https://img.shields.io/badge/Demo-Page-orange?logo=github)](https://index-tts.github.io/) | [![Paper](https://img.shields.io/badge/Paper-arXiv-red?logo=arxiv)](https://arxiv.org/abs/2502.05512) | [![ModelScope](https://img.shields.io/badge/ModelScope-Model-purple?logo=modelscope)](https://modelscope.cn/models/IndexTeam/IndexTTS-1.5) | [![HuggingFace](https://img.shields.io/badge/HuggingFace-Model-blue?logo=huggingface)](https://huggingface.co/IndexTeam/IndexTTS-1.5) |
 | **IndexTTS** | [![Demo](https://img.shields.io/badge/Demo-Page-orange?logo=github)](https://index-tts.github.io/) | [![Paper](https://img.shields.io/badge/Paper-arXiv-red?logo=arxiv)](https://arxiv.org/abs/2502.05512) | [![ModelScope](https://img.shields.io/badge/ModelScope-Model-purple?logo=modelscope)](https://modelscope.cn/models/IndexTeam/Index-TTS) | [![HuggingFace](https://img.shields.io/badge/HuggingFace-Model-blue?logo=huggingface)](https://huggingface.co/IndexTeam/Index-TTS) |
@@ -38,7 +38,7 @@ Japanese Kana), and faster inference than IndexTTS-2.
   - Now supports Chinese, English, Japanese, Spanish and Arabic, with faster inference than IndexTTS-2, while keeping the cross-lingual and timbre-emotion disentanglement capabilities.
   - Improved controllability of Chinese Pinyin, English CMU phonemes and Japanese Kana.
   - Speaking speed control via `duration_factor` (0.5x–2.0x duration).
-  - Production deployment supported via [vLLM](https://github.com/vllm-project/recipes/pull/772).
+  - Production deployment supported via [vLLM](https://recipes.vllm.ai/IndexTeam/IndexTTS-2.5).
 - `2025/09/08` 🔥 We release **IndexTTS-2**
   - The first autoregressive TTS model with precise synthesis duration control, supporting both controllable and uncontrollable modes. <i>This functionality is not yet enabled in this release.</i>
   - Highly expressive emotional speech synthesis, with emotion control through multiple input modalities.
@@ -71,8 +71,8 @@ this repository:
 git clone https://github.com/index-tts/index-tts.git && cd index-tts
 ```
 
-Example audio files are downloaded on demand from HuggingFace/ModelScope on
-first run, so Git LFS is no longer required.
+Example audio files are downloaded on demand from HuggingFace/ModelScope the
+first time the WebUI starts, so Git LFS is no longer required.
 
 ### 2. Install Dependencies
 
@@ -123,7 +123,7 @@ Download the required models via [uv tool](https://docs.astral.sh/uv/guides/tool
 Via `huggingface-cli`:
 
 ```bash
-uv tool install "huggingface-hub[cli,hf_xet]"
+uv tool install "huggingface-hub"
 
 # IndexTTS-2.5
 hf download IndexTeam/IndexTTS-2.5 --local-dir=checkpoints
@@ -135,7 +135,7 @@ hf download IndexTeam/IndexTTS-2 --local-dir=checkpoints_2
 Or via `modelscope`:
 
 ```bash
-uv tool install "modelscope"
+uv tool install modelscope-hub
 
 # IndexTTS-2.5
 modelscope download --model IndexTeam/IndexTTS-2.5 --local_dir checkpoints
@@ -200,7 +200,7 @@ uv run webui.py -h
 
 ### 🚀 Serving with vLLM
 
-For production deployment, see the [vLLM recipe for IndexTTS](https://github.com/vllm-project/recipes/pull/772).
+For production deployment, see the [vLLM recipe for IndexTTS](https://recipes.vllm.ai/IndexTeam/IndexTTS-2.5).
 
 ### 📝 Python API
 
@@ -208,9 +208,6 @@ To run scripts, use `uv run <file.py>` so the code runs inside the `uv`
 environment. You may also need to add the current directory to `PYTHONPATH`:
 
 ```bash
-# IndexTTS2
-PYTHONPATH="$PYTHONPATH:." uv run indextts/infer_v2.py
-
 # IndexTTS2.5
 PYTHONPATH="$PYTHONPATH:." uv run indextts/infer_v2_5.py \
   --cfg_path checkpoints/config.yaml \
@@ -218,6 +215,17 @@ PYTHONPATH="$PYTHONPATH:." uv run indextts/infer_v2_5.py \
   --text "Hello world" \
   --lang EN
 ```
+
+The default `--prompt_wav` lives in `examples/`, which is populated the first
+time the WebUI starts. To fetch it without the WebUI:
+
+```bash
+uv run python -c "from indextts.utils.examples_downloader import ensure_examples_available; ensure_examples_available()"
+```
+
+For IndexTTS2, use the Python API below — `indextts/infer_v2.py` runs a
+benchmark loop against a hardcoded `checkpoints/` directory, not the
+`checkpoints_2` layout from step 3.
 
 #### 0. Initialize IndexTTS
 
@@ -284,10 +292,10 @@ Use `use_random` to introduce stochasticity during inference (default: `False`).
 text = "对不起嘛！我的记性真的不太好，但是和你在一起的事情，我都会努力记住的~"
 
 # IndexTTS2
-tts.infer(spk_audio_prompt='examples/09.wav', text=text, output_path="gen.wav", emo_vector=[0, 0, 0.8, 0, 0, 0, 0, 0], use_random=False, verbose=True)
+tts.infer(spk_audio_prompt='examples/voice_09.wav', text=text, output_path="gen.wav", emo_vector=[0, 0, 0.8, 0, 0, 0, 0, 0], use_random=False, verbose=True)
 
 # IndexTTS2.5
-tts.infer(spk_audio_prompt='examples/09.wav', text=text, lang="ZH", output_path="gen.wav", emo_vector=[0, 0, 0.8, 0, 0, 0, 0, 0], use_random=False, verbose=True)
+tts.infer(spk_audio_prompt='examples/voice_09.wav', text=text, lang="ZH", output_path="gen.wav", emo_vector=[0, 0, 0.8, 0, 0, 0, 0, 0], use_random=False, verbose=True)
 ```
 
 #### 5. Emotion control from the text itself (`use_emo_text`)
@@ -295,6 +303,10 @@ tts.infer(spk_audio_prompt='examples/09.wav', text=text, lang="ZH", output_path=
 Enable `use_emo_text` to automatically convert your `text` script into emotion
 vectors. An `emo_alpha` around 0.6 (or lower) is recommended for more natural
 speech. Randomness can be introduced with `use_random` (default: `False`).
+
+> [!IMPORTANT]
+> For IndexTTS-2.5, `use_emo_text=True` requires constructing `IndexTTS2` with `use_qwen_emo=True` (e.g. `tts = IndexTTS2(..., use_qwen_emo=True)`), otherwise it raises a `RuntimeError`.
+> (IndexTTS-2 does not require this flag.)
 
 ```python
 text = "快躲起来！是他要来了！他要来抓我们了！"
